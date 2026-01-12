@@ -33,5 +33,112 @@ export const financeApi = {
             params: { collectionId, page, limit },
         });
         return response.data;
+    },
+
+    /**
+     * Create a new collection (treasurer only)
+     * @param {Object} collectionData
+     * @param {string} collectionData.title
+     * @param {string} collectionData.description
+     * @param {number} collectionData.goal
+     * @param {string} classId - UUID of the class
+     * @returns {Promise<CustomResponse>}
+     */
+    createCollection: async ({ title, description, goal, classId }) => {
+        const response = await apiClient.post('/api/collection/',
+            { title, description, goal },
+            { params: { classId } }
+        );
+        return response.data;
+    },
+
+    /**
+     * Update an existing collection
+     * @param {number} collectionId
+     * @param {Object} collectionData
+     * @returns {Promise<CustomResponse>}
+     */
+    updateCollection: async (collectionId, collectionData) => {
+        const response = await apiClient.put(`/api/collection/${collectionId}`, collectionData);
+        return response.data;
+    },
+
+    /**
+     * Delete a collection
+     * @param {number} collectionId
+     * @returns {Promise<CustomResponse>}
+     */
+    deleteCollection: async (collectionId) => {
+        const response = await apiClient.delete(`/api/collection/${collectionId}`);
+        return response.data;
+    },
+
+    /**
+     * Get detailed payment summary for a collection
+     * @param {number} collectionId
+     * @returns {Promise<PaymentSummaryResponse>}
+     */
+    getCollectionPaymentSummary: async (collectionId) => {
+        const response = await apiClient.get(`/api/collection/${collectionId}/payment-summary`);
+        return response.data;
+    },
+
+    /**
+     * Create finance account
+     * @returns {Promise<CustomResponse>}
+     */
+    createFinanceAccount: async () => {
+        const response = await apiClient.post('/api/finance-account/');
+        return response.data;
+    },
+
+    /**
+     * Update finance account
+     * @param {number} financeAccountId
+     * @param {Object} accountData
+     * @returns {Promise<CustomResponse>}
+     */
+    updateFinanceAccount: async (financeAccountId, accountData) => {
+        const response = await apiClient.put(`/api/finance-account/${financeAccountId}`, accountData);
+        return response.data;
+    },
+
+    /**
+     * Make a payment/contribution to a collection
+     * @param {string} collectionId - UUID of the collection
+     * @param {Object} paymentData
+     * @param {string} paymentData.studentId - UUID of the student
+     * @param {number} paymentData.amount - Payment amount
+     * @param {string} paymentData.note - Optional note
+     * @returns {Promise<CustomResponse>}
+     */
+    makePayment: async (collectionId, { studentId, amount, note }) => {
+        const response = await apiClient.post(`/api/contribution/collection/${collectionId}`, {
+            studentId,
+            amount,
+            note,
+        });
+        return response.data;
+    },
+
+    /**
+     * Get all contributions for a collection
+     * @param {string} collectionId - UUID of the collection
+     * @returns {Promise<CustomResponse>}
+     */
+    getCollectionContributions: async (collectionId) => {
+        const response = await apiClient.get(`/api/contribution/collection/${collectionId}`);
+        return response.data;
+    },
+
+    /**
+     * Get contributions for a specific student in a collection
+     * @param {string} collectionId - UUID of the collection
+     * @param {string} studentId - UUID of the student
+     * @returns {Promise<CustomResponse>}
+     */
+    getStudentContributions: async (collectionId, studentId) => {
+        const response = await apiClient.get(`/api/contribution/collection/${collectionId}/student/${studentId}`);
+        return response.data;
     }
 };

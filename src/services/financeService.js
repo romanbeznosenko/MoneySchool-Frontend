@@ -139,4 +139,191 @@ export const financeService = {
             throw new Error(error.message || 'Failed to fetch contributions');
         }
     },
+
+    /**
+     * Create a new collection (treasurer only)
+     * @param {Object} collectionData
+     * @param {string} collectionData.title
+     * @param {string} collectionData.description
+     * @param {number} collectionData.goal
+     * @param {number} collectionData.classId
+     * @returns {Promise<void>}
+     */
+    createCollection: async (collectionData) => {
+        try {
+            await financeApi.createCollection(collectionData);
+        } catch (error) {
+            console.error('Create collection service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to create collection',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
+     * Update an existing collection
+     * @param {number} collectionId
+     * @param {Object} collectionData
+     * @returns {Promise<CollectionDto>}
+     */
+    updateCollection: async (collectionId, collectionData) => {
+        try {
+            const response = await financeApi.updateCollection(collectionId, collectionData);
+            if (!response.data) {
+                throw new Error('No collection data returned from API');
+            }
+            return new CollectionDto(response.data);
+        } catch (error) {
+            console.error('Update collection service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to update collection',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
+     * Delete a collection
+     * @param {number} collectionId
+     * @returns {Promise<void>}
+     */
+    deleteCollection: async (collectionId) => {
+        try {
+            await financeApi.deleteCollection(collectionId);
+        } catch (error) {
+            console.error('Delete collection service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to delete collection',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
+     * Get detailed payment summary for a collection
+     * @param {number} collectionId
+     * @returns {Promise<Object>}
+     */
+    getCollectionPaymentSummary: async (collectionId) => {
+        try {
+            const response = await financeApi.getCollectionPaymentSummary(collectionId);
+            if (!response.data) {
+                throw new Error('No payment summary data returned from API');
+            }
+            return response.data;
+        } catch (error) {
+            console.error('Payment summary service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to get payment summary',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
+     * Create finance account
+     * @returns {Promise<FinanceAccountDto>}
+     */
+    createFinanceAccount: async () => {
+        try {
+            const response = await financeApi.createFinanceAccount();
+            if (!response.data) {
+                throw new Error('No finance account data returned from API');
+            }
+            return new FinanceAccountDto(response.data);
+        } catch (error) {
+            console.error('Create finance account service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to create finance account',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
+     * Update finance account
+     * @param {number} financeAccountId
+     * @param {Object} accountData
+     * @returns {Promise<FinanceAccountDto>}
+     */
+    updateFinanceAccount: async (financeAccountId, accountData) => {
+        try {
+            const response = await financeApi.updateFinanceAccount(financeAccountId, accountData);
+            if (!response.data) {
+                throw new Error('No finance account data returned from API');
+            }
+            return new FinanceAccountDto(response.data);
+        } catch (error) {
+            console.error('Update finance account service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to update finance account',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
+     * Make a payment to a collection
+     * @param {string} collectionId
+     * @param {Object} paymentData
+     * @param {string} paymentData.studentId
+     * @param {number} paymentData.amount
+     * @param {string} paymentData.note
+     * @returns {Promise<void>}
+     */
+    makePayment: async (collectionId, paymentData) => {
+        try {
+            await financeApi.makePayment(collectionId, paymentData);
+        } catch (error) {
+            console.error('Make payment service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to make payment',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
+     * Get all contributions for a collection
+     * @param {string} collectionId
+     * @returns {Promise<TransactionDto[]>}
+     */
+    getCollectionContributions: async (collectionId) => {
+        try {
+            const response = await financeApi.getCollectionContributions(collectionId);
+            if (!response.data?.data) {
+                throw new Error('No contributions data returned from API');
+            }
+            return response.data.data.map(item => new TransactionDto(item));
+        } catch (error) {
+            console.error('Get collection contributions service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to get contributions',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
+     * Get contributions for a specific student in a collection
+     * @param {string} collectionId
+     * @param {string} studentId
+     * @returns {Promise<TransactionDto[]>}
+     */
+    getStudentContributions: async (collectionId, studentId) => {
+        try {
+            const response = await financeApi.getStudentContributions(collectionId, studentId);
+            if (!response.data?.data) {
+                throw new Error('No student contributions data returned from API');
+            }
+            return response.data.data.map(item => new TransactionDto(item));
+        } catch (error) {
+            console.error('Get student contributions service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to get student contributions',
+                error.httpStatus
+            );
+        }
+    },
 };

@@ -8,6 +8,8 @@ import ConfirmRegistration from './components/ConfirmRegistration';
 import Dashboard from './components/Dashboard';
 import ProfilePage from './components/ProfilePage';
 import StudentsPage from './components/StudentsPage';
+import CollectionsPage from './components/CollectionsPage';
+import CollectionDetailsPage from './components/CollectionDetailsPage';
 import { authService } from './services/authService';
 
 const pageVariants = {
@@ -209,6 +211,28 @@ function AppContent() {
         element={
           isAuthenticated ? (
             <ProfilePage onLogout={handleLogout} />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+
+      <Route
+        path="/collections"
+        element={
+          isAuthenticated ? (
+            <CollectionsPage onLogout={handleLogout} />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+
+      <Route
+        path="/collections/:id"
+        element={
+          isAuthenticated ? (
+            <CollectionDetailsPage onLogout={handleLogout} />
           ) : (
             <Navigate to="/login" replace />
           )

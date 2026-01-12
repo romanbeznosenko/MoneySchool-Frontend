@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
     Layout,
     Card,
@@ -10,6 +11,8 @@ import {
     Tag,
     Spin,
     Space,
+    List,
+    Avatar,
 } from 'antd';
 import {
     LogoutOutlined,
@@ -47,6 +50,7 @@ const cardVariants = {
 
 export default function Dashboard({ onLogout }) {
     // All hooks first
+    const navigate = useNavigate();
     const [selectedMenu, setSelectedMenu] = useState('dashboard');
     const [classesTab, setClassesTab] = useState('all');
     const [addStudentDialogOpen, setAddStudentDialogOpen] = useState(false);
@@ -265,10 +269,13 @@ export default function Dashboard({ onLogout }) {
                             </Col>
                             <Col span={8}>
                                 <Card
+                                    hoverable
+                                    onClick={() => navigate('/collections')}
                                     style={{
                                         borderRadius: 25,
                                         textAlign: 'center',
                                         marginRight: 16,
+                                        cursor: 'pointer',
                                     }}
                                 >
                                     <Title level={4} style={{ margin: 0, textAlign: 'left', marginBottom: 8 }}>
