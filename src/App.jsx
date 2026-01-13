@@ -10,6 +10,8 @@ import ProfilePage from './components/ProfilePage';
 import StudentsPage from './components/StudentsPage';
 import CollectionsPage from './components/CollectionsPage';
 import CollectionDetailsPage from './components/CollectionDetailsPage';
+import FinanceAccountPage from './components/finance/FinanceAccountPage';
+import TransactionsPage from './components/TransactionsPage';
 import { authService } from './services/authService';
 
 const pageVariants = {
@@ -233,6 +235,28 @@ function AppContent() {
         element={
           isAuthenticated ? (
             <CollectionDetailsPage onLogout={handleLogout} />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+
+      <Route
+        path="/finance-account"
+        element={
+          isAuthenticated ? (
+            <FinanceAccountPage onLogout={handleLogout} />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+
+      <Route
+        path="/transactions"
+        element={
+          isAuthenticated ? (
+            <TransactionsPage onLogout={handleLogout} />
           ) : (
             <Navigate to="/login" replace />
           )

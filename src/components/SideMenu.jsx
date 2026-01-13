@@ -5,6 +5,7 @@ import {
     TeamOutlined,
     FolderOutlined,
     WalletOutlined,
+    HistoryOutlined,
     MessageOutlined,
 } from '@ant-design/icons';
 import { motion } from 'framer-motion';
@@ -70,8 +71,11 @@ export default function SideMenu({ user, selectedMenu, setSelectedMenu }) {
                             case 'collections':
                                 navigate('/collections');
                                 break;
-                            case 'finance':
-                                navigate('/finance');
+                            case 'finance-account':
+                                navigate('/finance-account');
+                                break;
+                            case 'transactions':
+                                navigate('/transactions');
                                 break;
                             case 'messages':
                                 navigate('/messages');
@@ -98,9 +102,14 @@ export default function SideMenu({ user, selectedMenu, setSelectedMenu }) {
                             label: 'Collections',
                         },
                         {
-                            key: 'finance',
+                            key: 'finance-account',
                             icon: <WalletOutlined />,
                             label: 'Finance Account',
+                        },
+                        {
+                            key: 'transactions',
+                            icon: <HistoryOutlined />,
+                            label: 'Transactions',
                         },
                         {
                             key: 'messages',

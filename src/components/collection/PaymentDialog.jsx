@@ -162,20 +162,27 @@ export default function PaymentDialog({ open, onClose, onPaymentSuccess, collect
                     </label>
                     <InputNumber
                         id="amount"
-                        placeholder="Enter amount"
+                        placeholder="0.00"
                         value={amount}
                         onChange={(value) => setAmount(value)}
                         disabled={loading || !!success}
                         min={0.01}
                         max={collection?.remainingAmount || 1000000}
                         precision={2}
+                        step={0.01}
+                        size="large"
                         style={{ width: '100%' }}
-                        formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                        parser={(value) => value.replace(/\$\s?|(,*)/g, '')}
+                        formatter={(value) => {
+                            if (!value) return '';
+                            const parts = value.toString().split('.');
+                            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                            return parts.join('.');
+                        }}
+                        parser={(value) => value.replace(/,/g, '')}
                     />
                     <div style={{ marginTop: 8, color: 'rgba(0, 0, 0, 0.45)', fontSize: '14px' }}>
                         {collection?.remainingAmount > 0
-                            ? `Remaining to collect: ${collection.remainingAmount.toLocaleString('en-US')} PLN`
+                            ? `Remaining to collect: ${collection.remainingAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} PLN`
                             : 'Goal reached!'}
                     </div>
                 </div>

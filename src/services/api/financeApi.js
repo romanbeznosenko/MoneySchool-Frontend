@@ -85,21 +85,30 @@ export const financeApi = {
 
     /**
      * Create finance account
+     * @param {Object} accountData
+     * @param {boolean} accountData.isTreasurerAccount - Whether this is a treasurer account
+     * @param {number} accountData.balance - Initial balance
      * @returns {Promise<CustomResponse>}
      */
-    createFinanceAccount: async () => {
-        const response = await apiClient.post('/api/finance-account/');
+    createFinanceAccount: async ({ isTreasurerAccount, balance }) => {
+        const response = await apiClient.post('/api/finance-account/', {
+            isTreasurerAccount,
+            balance,
+        });
         return response.data;
     },
 
     /**
      * Update finance account
-     * @param {number} financeAccountId
+     * @param {string} financeAccountId - UUID of the finance account
      * @param {Object} accountData
+     * @param {number} accountData.balance - Updated balance
      * @returns {Promise<CustomResponse>}
      */
-    updateFinanceAccount: async (financeAccountId, accountData) => {
-        const response = await apiClient.put(`/api/finance-account/${financeAccountId}`, accountData);
+    updateFinanceAccount: async (financeAccountId, { balance }) => {
+        const response = await apiClient.put(`/api/finance-account/${financeAccountId}`, {
+            balance,
+        });
         return response.data;
     },
 

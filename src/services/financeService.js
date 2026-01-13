@@ -223,15 +223,14 @@ export const financeService = {
 
     /**
      * Create finance account
-     * @returns {Promise<FinanceAccountDto>}
+     * @param {Object} accountData
+     * @param {boolean} accountData.isTreasurerAccount - Whether this is a treasurer account
+     * @param {number} accountData.balance - Initial balance
+     * @returns {Promise<void>}
      */
-    createFinanceAccount: async () => {
+    createFinanceAccount: async ({ isTreasurerAccount, balance }) => {
         try {
-            const response = await financeApi.createFinanceAccount();
-            if (!response.data) {
-                throw new Error('No finance account data returned from API');
-            }
-            return new FinanceAccountDto(response.data);
+            await financeApi.createFinanceAccount({ isTreasurerAccount, balance });
         } catch (error) {
             console.error('Create finance account service error:', error);
             throw new ErrorResponseDto(
@@ -243,17 +242,14 @@ export const financeService = {
 
     /**
      * Update finance account
-     * @param {number} financeAccountId
+     * @param {string} financeAccountId - UUID of the finance account
      * @param {Object} accountData
-     * @returns {Promise<FinanceAccountDto>}
+     * @param {number} accountData.balance - Updated balance
+     * @returns {Promise<void>}
      */
-    updateFinanceAccount: async (financeAccountId, accountData) => {
+    updateFinanceAccount: async (financeAccountId, { balance }) => {
         try {
-            const response = await financeApi.updateFinanceAccount(financeAccountId, accountData);
-            if (!response.data) {
-                throw new Error('No finance account data returned from API');
-            }
-            return new FinanceAccountDto(response.data);
+            await financeApi.updateFinanceAccount(financeAccountId, { balance });
         } catch (error) {
             console.error('Update finance account service error:', error);
             throw new ErrorResponseDto(

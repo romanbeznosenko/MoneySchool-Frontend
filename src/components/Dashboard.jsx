@@ -235,25 +235,28 @@ export default function Dashboard({ onLogout }) {
                     </Button>
                 </Header>
 
-                <Content style={{ padding: '24px', background: '#fafafa', display: 'flex', justifyContent: 'center' }}>
-                    <div style={{ width: '70%' }}>
-                        <Row gutter={[0, 24]}>
+                <Content style={{ padding: '16px', background: '#fafafa', display: 'flex', justifyContent: 'center' }}>
+                    <div style={{ width: '100%', maxWidth: 1200, padding: '0 8px' }}>
+                        <Row gutter={[16, 24]}>
                             <Col span={24}>
                                 <Text
-                                    style={{ fontSize: 24, fontWeight: 800 }}>
+                                    style={{ fontSize: 'clamp(20px, 5vw, 24px)', fontWeight: 800 }}>
                                     Welcome back, {user?.name?.split(' ')[0] || 'User'}!
                                 </Text>
                                 <Text
-                                    style={{ display: 'block', fontSize: 18, color: '#555', marginTop: 4 }}>
+                                    style={{ display: 'block', fontSize: 'clamp(14px, 4vw, 18px)', color: '#555', marginTop: 4 }}>
                                     Manage your children's finances the easy way
                                 </Text>
                             </Col>
-                            <Col span={8}>
+                            <Col xs={24} sm={24} md={8} lg={8}>
                                 <Card
+                                    hoverable
+                                    onClick={() => navigate('/students')}
                                     style={{
                                         borderRadius: 25,
                                         textAlign: 'center',
                                         marginRight: 16,
+                                        cursor: 'pointer',
                                     }}
                                 >
                                     <Title level={4} style={{ margin: 0, textAlign: 'left', marginBottom: 8 }}>
@@ -291,10 +294,13 @@ export default function Dashboard({ onLogout }) {
                             </Col>
                             <Col span={8}>
                                 <Card
+                                    hoverable
+                                    onClick={() => navigate('/finance-account')}
                                     style={{
                                         borderRadius: 25,
                                         textAlign: 'center',
                                         marginRight: 16,
+                                        cursor: 'pointer',
                                     }}
                                 >
                                     <Title level={4} style={{ margin: 0, textAlign: 'left', marginBottom: 8 }}>
@@ -350,6 +356,15 @@ export default function Dashboard({ onLogout }) {
                                                 style={{
                                                     background: '#000',
                                                     borderColor: '#000',
+                                                    transition: 'all 0.3s ease',
+                                                }}
+                                                onMouseEnter={(e) => {
+                                                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+                                                    e.currentTarget.style.transform = 'translateY(-2px)';
+                                                }}
+                                                onMouseLeave={(e) => {
+                                                    e.currentTarget.style.boxShadow = 'none';
+                                                    e.currentTarget.style.transform = 'translateY(0)';
                                                 }}
                                             >
                                                 Add Student
@@ -423,6 +438,15 @@ export default function Dashboard({ onLogout }) {
                                                     style={{
                                                         background: '#000',
                                                         borderColor: '#000',
+                                                        transition: 'all 0.3s ease',
+                                                    }}
+                                                    onMouseEnter={(e) => {
+                                                        e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+                                                        e.currentTarget.style.transform = 'translateY(-2px)';
+                                                    }}
+                                                    onMouseLeave={(e) => {
+                                                        e.currentTarget.style.boxShadow = 'none';
+                                                        e.currentTarget.style.transform = 'translateY(0)';
                                                     }}
                                                 >
                                                     Create Class
@@ -430,6 +454,17 @@ export default function Dashboard({ onLogout }) {
                                                 <Button
                                                     icon={<UserAddOutlined />}
                                                     onClick={() => setJoinClassDialogOpen(true)}
+                                                    style={{
+                                                        transition: 'all 0.3s ease',
+                                                    }}
+                                                    onMouseEnter={(e) => {
+                                                        e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+                                                        e.currentTarget.style.transform = 'translateY(-2px)';
+                                                    }}
+                                                    onMouseLeave={(e) => {
+                                                        e.currentTarget.style.boxShadow = 'none';
+                                                        e.currentTarget.style.transform = 'translateY(0)';
+                                                    }}
                                                 >
                                                     Join Class
                                                 </Button>
@@ -496,6 +531,14 @@ export default function Dashboard({ onLogout }) {
                                                     Your deposit and withdrawal history
                                                 </Text>
                                             </div>
+                                        }
+                                        extra={
+                                            <Button
+                                                type="link"
+                                                onClick={() => navigate('/transactions')}
+                                            >
+                                                View All
+                                            </Button>
                                         }
                                         style={{
                                             borderRadius: 25,
