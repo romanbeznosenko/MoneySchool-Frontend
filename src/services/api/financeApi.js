@@ -113,6 +113,19 @@ export const financeApi = {
     },
 
     /**
+     * Top up finance account
+     * @param {string} financeAccountId - UUID of the finance account
+     * @param {number} amount - Amount to add to the balance
+     * @returns {Promise<CustomResponse>}
+     */
+    topUpFinanceAccount: async (financeAccountId, amount) => {
+        const response = await apiClient.post(`/api/finance-account/${financeAccountId}/top-up`, {
+            amount,
+        });
+        return response.data;
+    },
+
+    /**
      * Make a payment/contribution to a collection
      * @param {string} collectionId - UUID of the collection
      * @param {Object} paymentData
@@ -148,6 +161,97 @@ export const financeApi = {
      */
     getStudentContributions: async (collectionId, studentId) => {
         const response = await apiClient.get(`/api/contribution/collection/${collectionId}/student/${studentId}`);
+        return response.data;
+    },
+
+    /**
+     * Create external payment from treasurer account
+     * @param {string} financeAccountId - UUID of the finance account
+     * @param {Object} paymentData
+     * @param {string} paymentData.recipient - Recipient name
+     * @param {number} paymentData.amount - Payment amount
+     * @param {string} paymentData.description - Payment description
+     * @returns {Promise<CustomResponse>}
+     */
+    createExternalPayment: async (financeAccountId, { recipient, amount, description }) => {
+        const response = await apiClient.post(`/api/finance-account/${financeAccountId}/external-payment`, {
+            recipient,
+            amount,
+            description,
+        });
+        return response.data;
+    },
+
+    /**
+     * Transfer funds from collection to treasurer account
+     * @param {string} collectionId - UUID of the collection
+     * @param {number} amount - Amount to transfer
+     * @returns {Promise<CustomResponse>}
+     */
+    transferFromCollectionToTreasurer: async (collectionId, amount) => {
+        const response = await apiClient.post(`/api/collection/${collectionId}/transfer-to-treasurer`, {
+            amount,
+        });
+        return response.data;
+    },
+
+    /**
+     * Create refund from collection to parent account
+     * @param {string} collectionId - UUID of the collection
+     * @param {Object} refundData
+     * @param {string} refundData.studentId - UUID of the student
+     * @param {number} refundData.amount - Refund amount
+     * @param {string} refundData.reason - Refund reason
+     * @returns {Promise<CustomResponse>}
+     */
+    createRefund: async (collectionId, { studentId, amount, reason }) => {
+        const response = await apiClient.post(`/api/collection/${collectionId}/refund`, {
+            studentId,
+            amount,
+            reason,
+        });
+        return response.data;
+    },
+
+    /**
+     * Upload files to a collection
+     * @param {string} collectionId - UUID of the collection
+     * @param {File[]} files - Array of files to upload
+     * @returns {Promise<CustomResponse>}
+     */
+    uploadCollectionFiles: async (collectionId, files) => {
+        const formData = new FormData();
+        files.forEach((file) => {
+            formData.append('files', file);
+        });
+        const response = await apiClient.post(`/api/collection/${collectionId}/files`, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+        return response.data;
+    },
+
+    /**
+     * Get files for a collection
+     * @param {string} collectionId - UUID of the collection
+     * @returns {Promise<CustomResponse>}
+     */
+    getCollectionFiles: async (collectionId) => {
+        const response = await apiClient.get(`/api/collection/${collectionId}/files`);
+        return response.data;
+    },
+
+    /**
+     * Download a collection file
+     * @param {string} collectionId - UUID of the collection
+     * @param {string} fileId - UUID of the file
+     * @returns {Promise<Blob>}
+     */
+    downloadCollectionFile: async (collectionId, fileId) => {
+        const response = await apiClient.get(`/api/collection/${collectionId}/files/${fileId}`, {
+            responseType: 'blob',
+        });
         return response.data;
     }
 };

@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Modal, Input, Button, Alert, InputNumber, Select } from 'antd';
-import { CloseOutlined, LoadingOutlined } from '@ant-design/icons';
+import { Modal, Input, Button, Alert, InputNumber, Select, Upload } from 'antd';
+import { CloseOutlined, LoadingOutlined, UploadOutlined, InboxOutlined } from '@ant-design/icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { financeService } from '../../services/financeService';
 import { classService } from '../../services/classService';
 
 const { TextArea } = Input;
+const { Dragger } = Upload;
 
 export default function AddCollectionDialog({ open, onClose, onCollectionAdded }) {
     const [title, setTitle] = useState('');
@@ -17,6 +18,7 @@ export default function AddCollectionDialog({ open, onClose, onCollectionAdded }
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(null);
+    const [fileList, setFileList] = useState([]);
 
     useEffect(() => {
         if (open) {
@@ -45,6 +47,7 @@ export default function AddCollectionDialog({ open, onClose, onCollectionAdded }
             setClassId(null);
             setError(null);
             setSuccess(null);
+            setFileList([]);
             onClose();
         }
     };
@@ -79,6 +82,19 @@ export default function AddCollectionDialog({ open, onClose, onCollectionAdded }
             };
 
             const response = await financeService.createCollection(collectionData);
+
+            // Upload files if any
+            if (fileList.length > 0 && response?.collectionId) {
+                try {
+                    const files = fileList.map(file => file.originFileObj);
+                    await financeService.uploadCollectionFiles(response.collectionId, files);
+                } catch (uploadError) {
+                    console.error('Failed to upload files:', uploadError);
+                    setError('Collection created but some files failed to upload.');
+                    setLoading(false);
+                    return;
+                }
+            }
 
             setSuccess('Collection created successfully!');
 
@@ -213,6 +229,32 @@ export default function AddCollectionDialog({ open, onClose, onCollectionAdded }
                     />
                     <div style={{ marginTop: 8, color: 'rgba(0, 0, 0, 0.45)', fontSize: '14px' }}>
                         Only classes where you are a treasurer are shown
+                    </div>
+                </div>
+
+                <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: 'rgba(0, 0, 0, 0.85)' }}>
+                        Attachments (Optional)
+                    </label>
+                    <Dragger
+                        fileList={fileList}
+                        onChange={({ fileList: newFileList }) => setFileList(newFileList)}
+                        beforeUpload={() => false}
+                        disabled={loading || !!success}
+                        multiple
+                        maxCount={5}
+                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xlsx,.xls"
+                    >
+                        <p className="ant-upload-drag-icon">
+                            <InboxOutlined />
+                        </p>
+                        <p className="ant-upload-text">Click or drag files to upload</p>
+                        <p className="ant-upload-hint">
+                            Support for PDF, Word, Excel, and image files (max 5 files)
+                        </p>
+                    </Dragger>
+                    <div style={{ marginTop: 8, color: 'rgba(0, 0, 0, 0.45)', fontSize: '14px' }}>
+                        Attach documents, receipts, or other relevant files
                     </div>
                 </div>
             </div>

@@ -147,11 +147,12 @@ export const financeService = {
      * @param {string} collectionData.description
      * @param {number} collectionData.goal
      * @param {number} collectionData.classId
-     * @returns {Promise<void>}
+     * @returns {Promise<Object>}
      */
     createCollection: async (collectionData) => {
         try {
-            await financeApi.createCollection(collectionData);
+            const response = await financeApi.createCollection(collectionData);
+            return response.data || response;
         } catch (error) {
             console.error('Create collection service error:', error);
             throw new ErrorResponseDto(
@@ -260,6 +261,24 @@ export const financeService = {
     },
 
     /**
+     * Top up finance account
+     * @param {string} financeAccountId - UUID of the finance account
+     * @param {number} amount - Amount to add to the balance
+     * @returns {Promise<void>}
+     */
+    topUpFinanceAccount: async (financeAccountId, amount) => {
+        try {
+            await financeApi.topUpFinanceAccount(financeAccountId, amount);
+        } catch (error) {
+            console.error('Top up finance account service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to top up finance account',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
      * Make a payment to a collection
      * @param {string} collectionId
      * @param {Object} paymentData
@@ -318,6 +337,131 @@ export const financeService = {
             console.error('Get student contributions service error:', error);
             throw new ErrorResponseDto(
                 error.message || 'Failed to get student contributions',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
+     * Create external payment from treasurer account
+     * @param {string} financeAccountId - UUID of the finance account
+     * @param {Object} paymentData
+     * @param {string} paymentData.recipient - Recipient name
+     * @param {number} paymentData.amount - Payment amount
+     * @param {string} paymentData.description - Payment description
+     * @returns {Promise<void>}
+     */
+    createExternalPayment: async (financeAccountId, paymentData) => {
+        try {
+            await financeApi.createExternalPayment(financeAccountId, paymentData);
+        } catch (error) {
+            console.error('Create external payment service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to create external payment',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
+     * Transfer funds from collection to treasurer account
+     * @param {string} collectionId - UUID of the collection
+     * @param {number} amount - Amount to transfer
+     * @returns {Promise<void>}
+     */
+    transferFromCollectionToTreasurer: async (collectionId, amount) => {
+        try {
+            await financeApi.transferFromCollectionToTreasurer(collectionId, amount);
+        } catch (error) {
+            console.error('Transfer from collection service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to transfer funds',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
+     * Create refund from collection to parent account
+     * @param {string} collectionId - UUID of the collection
+     * @param {Object} refundData
+     * @param {string} refundData.studentId - UUID of the student
+     * @param {number} refundData.amount - Refund amount
+     * @param {string} refundData.reason - Refund reason
+     * @returns {Promise<void>}
+     */
+    createRefund: async (collectionId, refundData) => {
+        try {
+            await financeApi.createRefund(collectionId, refundData);
+        } catch (error) {
+            console.error('Create refund service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to process refund',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
+     * Upload files to a collection
+     * @param {string} collectionId - UUID of the collection
+     * @param {File[]} files - Array of files to upload
+     * @returns {Promise<void>}
+     */
+    uploadCollectionFiles: async (collectionId, files) => {
+        try {
+            await financeApi.uploadCollectionFiles(collectionId, files);
+        } catch (error) {
+            console.error('Upload collection files service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to upload files',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
+     * Get files for a collection
+     * @param {string} collectionId - UUID of the collection
+     * @returns {Promise<Array>}
+     */
+    getCollectionFiles: async (collectionId) => {
+        try {
+            const response = await financeApi.getCollectionFiles(collectionId);
+            return response.data || [];
+        } catch (error) {
+            console.error('Get collection files service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to get collection files',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
+     * Download a collection file
+     * @param {string} collectionId - UUID of the collection
+     * @param {string} fileId - UUID of the file
+     * @param {string} fileName - Name of the file for download
+     * @returns {Promise<void>}
+     */
+    downloadCollectionFile: async (collectionId, fileId, fileName) => {
+        try {
+            const blob = await financeApi.downloadCollectionFile(collectionId, fileId);
+
+            // Create download link
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Download collection file service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to download file',
                 error.httpStatus
             );
         }

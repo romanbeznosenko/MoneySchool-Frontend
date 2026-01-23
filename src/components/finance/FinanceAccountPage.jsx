@@ -13,14 +13,16 @@ import {
 } from 'antd';
 import {
     LogoutOutlined,
-    EditOutlined,
+    PlusCircleOutlined,
     PlusOutlined,
     BankOutlined,
+    SendOutlined,
 } from '@ant-design/icons';
 import { motion } from 'framer-motion';
 import DashboardSider from '../SideMenu';
 import CreateFinanceAccountDialog from './CreateFinanceAccountDialog';
-import EditFinanceAccountDialog from './EditFinanceAccountDialog';
+import TopUpFinanceAccountDialog from './TopUpFinanceAccountDialog';
+import ExternalPaymentDialog from './ExternalPaymentDialog';
 import { useUser } from '../../hooks/useUser';
 import { financeService } from '../../services/financeService';
 import { formatIBAN } from '../../utils/ibanUtils';
@@ -38,7 +40,8 @@ export default function FinanceAccountPage({ onLogout }) {
     const [error, setError] = useState(null);
 
     const [createDialogOpen, setCreateDialogOpen] = useState(false);
-    const [editDialogOpen, setEditDialogOpen] = useState(false);
+    const [topUpDialogOpen, setTopUpDialogOpen] = useState(false);
+    const [externalPaymentDialogOpen, setExternalPaymentDialogOpen] = useState(false);
 
     useEffect(() => {
         fetchFinanceAccount();
@@ -51,6 +54,7 @@ export default function FinanceAccountPage({ onLogout }) {
             const account = await financeService.getFinanceAccount();
             setFinanceAccount(account);
         } catch (err) {
+            console.error('Finance account fetch error:', err);
             setError(err.message || 'Failed to load finance account');
             setFinanceAccount(null);
         } finally {
@@ -63,8 +67,13 @@ export default function FinanceAccountPage({ onLogout }) {
         fetchFinanceAccount();
     };
 
-    const handleAccountUpdated = () => {
-        setEditDialogOpen(false);
+    const handleAccountToppedUp = () => {
+        setTopUpDialogOpen(false);
+        fetchFinanceAccount();
+    };
+
+    const handleExternalPaymentSuccess = () => {
+        setExternalPaymentDialogOpen(false);
         fetchFinanceAccount();
     };
 
@@ -163,17 +172,32 @@ export default function FinanceAccountPage({ onLogout }) {
                                         </Space>
                                     }
                                     extra={
-                                        <Button
-                                            type="primary"
-                                            icon={<EditOutlined />}
-                                            onClick={() => setEditDialogOpen(true)}
-                                            style={{
-                                                background: '#000',
-                                                borderColor: '#000',
-                                            }}
-                                        >
-                                            Edit Balance
-                                        </Button>
+                                        <Space>
+                                            <Button
+                                                type="primary"
+                                                icon={<PlusCircleOutlined />}
+                                                onClick={() => setTopUpDialogOpen(true)}
+                                                style={{
+                                                    background: '#000',
+                                                    borderColor: '#000',
+                                                }}
+                                            >
+                                                Top Up Account
+                                            </Button>
+                                            {financeAccount.isTreasurerAccount && (
+                                                <Button
+                                                    type="default"
+                                                    icon={<SendOutlined />}
+                                                    onClick={() => setExternalPaymentDialogOpen(true)}
+                                                    style={{
+                                                        borderColor: '#000',
+                                                        color: '#000',
+                                                    }}
+                                                >
+                                                    External Payment
+                                                </Button>
+                                            )}
+                                        </Space>
                                     }
                                     style={{
                                         borderRadius: 25,
@@ -244,10 +268,17 @@ export default function FinanceAccountPage({ onLogout }) {
                 onAccountCreated={handleAccountCreated}
             />
 
-            <EditFinanceAccountDialog
-                open={editDialogOpen}
-                onClose={() => setEditDialogOpen(false)}
-                onAccountUpdated={handleAccountUpdated}
+            <TopUpFinanceAccountDialog
+                open={topUpDialogOpen}
+                onClose={() => setTopUpDialogOpen(false)}
+                onAccountUpdated={handleAccountToppedUp}
+                account={financeAccount}
+            />
+
+            <ExternalPaymentDialog
+                open={externalPaymentDialogOpen}
+                onClose={() => setExternalPaymentDialogOpen(false)}
+                onPaymentSuccess={handleExternalPaymentSuccess}
                 account={financeAccount}
             />
         </Layout>
