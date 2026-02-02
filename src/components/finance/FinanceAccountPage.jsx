@@ -172,7 +172,7 @@ export default function FinanceAccountPage({ onLogout }) {
                                                 borderColor: '#000',
                                             }}
                                         >
-                                            Edit Balance
+                                            Top Up
                                         </Button>
                                     }
                                     style={{

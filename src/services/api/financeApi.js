@@ -99,15 +99,15 @@ export const financeApi = {
     },
 
     /**
-     * Update finance account
+     * Top up finance account (adds amount to current balance)
      * @param {string} financeAccountId - UUID of the finance account
      * @param {Object} accountData
-     * @param {number} accountData.balance - Updated balance
+     * @param {number} accountData.amount - Amount to add
      * @returns {Promise<CustomResponse>}
      */
-    updateFinanceAccount: async (financeAccountId, { balance }) => {
+    updateFinanceAccount: async (financeAccountId, { amount }) => {
         const response = await apiClient.put(`/api/finance-account/${financeAccountId}`, {
-            balance,
+            amount,
         });
         return response.data;
     },

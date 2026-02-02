@@ -10,7 +10,7 @@ export default function EditFinanceAccountDialog({ open, onClose, onAccountUpdat
     useEffect(() => {
         if (open && account) {
             form.setFieldsValue({
-                balance: account.balance,
+				amount: undefined,
             });
         }
     }, [open, account, form]);
@@ -20,13 +20,13 @@ export default function EditFinanceAccountDialog({ open, onClose, onAccountUpdat
             const values = await form.validateFields();
             setLoading(true);
 
-            const accountData = {
-                balance: values.balance,
-            };
+			const accountData = {
+				amount: values.amount,
+			};
 
             await financeService.updateFinanceAccount(account.id, accountData);
 
-            message.success('Finance account updated successfully!');
+			message.success('Finance account topped up successfully!');
             onAccountUpdated?.();
         } catch (error) {
             if (error.errorFields) {
@@ -47,10 +47,10 @@ export default function EditFinanceAccountDialog({ open, onClose, onAccountUpdat
 
     return (
         <Modal
-            title={
+			title={
                 <Space>
                     <EditOutlined />
-                    <span>Edit Finance Account</span>
+					<span>Top Up Finance Account</span>
                 </Space>
             }
             open={open}
@@ -69,7 +69,7 @@ export default function EditFinanceAccountDialog({ open, onClose, onAccountUpdat
                         borderColor: '#000',
                     }}
                 >
-                    Update Account
+					Top Up
                 </Button>,
             ]}
             width={600}
@@ -79,21 +79,21 @@ export default function EditFinanceAccountDialog({ open, onClose, onAccountUpdat
                 layout="vertical"
                 requiredMark="optional"
             >
-                <Form.Item
-                    name="balance"
-                    label="Balance (PLN)"
+				<Form.Item
+					name="amount"
+					label="Top-up amount (PLN)"
                     rules={[
                         {
                             required: true,
-                            message: 'Please enter balance',
+							message: 'Please enter top-up amount',
                         },
                         {
                             type: 'number',
-                            min: 0,
-                            message: 'Balance must be 0 or greater',
+							min: 0.01,
+							message: 'Amount must be greater than 0',
                         },
                     ]}
-                    help="Update the current balance for this account"
+					help="This adds the entered amount to your current balance"
                 >
                     <InputNumber
                         placeholder="0.00"
@@ -101,7 +101,7 @@ export default function EditFinanceAccountDialog({ open, onClose, onAccountUpdat
                         style={{ width: '100%' }}
                         precision={2}
                         step={0.01}
-                        min={0}
+						min={0.01}
                         formatter={(value) => {
                             if (!value) return '';
                             const parts = value.toString().split('.');

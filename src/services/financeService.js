@@ -241,15 +241,15 @@ export const financeService = {
     },
 
     /**
-     * Update finance account
+     * Top up finance account (adds amount to current balance)
      * @param {string} financeAccountId - UUID of the finance account
      * @param {Object} accountData
-     * @param {number} accountData.balance - Updated balance
+     * @param {number} accountData.amount - Amount to add
      * @returns {Promise<void>}
      */
-    updateFinanceAccount: async (financeAccountId, { balance }) => {
+    updateFinanceAccount: async (financeAccountId, { amount }) => {
         try {
-            await financeApi.updateFinanceAccount(financeAccountId, { balance });
+            await financeApi.updateFinanceAccount(financeAccountId, { amount });
         } catch (error) {
             console.error('Update finance account service error:', error);
             throw new ErrorResponseDto(
