@@ -16,6 +16,7 @@ import {
     Tag,
     Empty,
     message,
+    Modal,
 } from 'antd';
 import {
     ArrowLeftOutlined,
@@ -29,12 +30,18 @@ import {
     RollbackOutlined,
     FileOutlined,
     DownloadOutlined,
+    StopOutlined,
+    DollarOutlined,
+    FilePdfOutlined,
+    CalendarOutlined,
+    UserOutlined,
 } from '@ant-design/icons';
 import { motion } from 'framer-motion';
 import DashboardSider from './SideMenu';
 import PaymentDialog from './collection/PaymentDialog';
 import TransferToTreasurerDialog from './collection/TransferToTreasurerDialog';
 import RefundDialog from './collection/RefundDialog';
+import TreasurerContributionDialog from './collection/TreasurerContributionDialog';
 import { useUser } from '../hooks/useUser';
 import { financeService } from '../services/financeService';
 
@@ -48,6 +55,7 @@ export default function CollectionDetailsPage({ onLogout }) {
     const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
     const [transferDialogOpen, setTransferDialogOpen] = useState(false);
     const [refundDialogOpen, setRefundDialogOpen] = useState(false);
+    const [treasurerContribDialogOpen, setTreasurerContribDialogOpen] = useState(false);
 
     const { user, loading: userLoading } = useUser();
     const [collection, setCollection] = useState(null);
@@ -57,16 +65,41 @@ export default function CollectionDetailsPage({ onLogout }) {
     const [isTreasurer, setIsTreasurer] = useState(false);
     const [collectionFiles, setCollectionFiles] = useState([]);
     const [loadingFiles, setLoadingFiles] = useState(false);
+    const [closingCollection, setClosingCollection] = useState(false);
+    const [downloadingReport, setDownloadingReport] = useState(false);
+
+    const refreshCollectionData = async () => {
+        try {
+            const summary = await financeService.getCollectionPaymentSummary(id);
+            setPaymentSummary(summary);
+
+            const collectionData = {
+                id: summary.collectionId,
+                title: summary.collectionTitle,
+                description: summary.description || '',
+                goal: summary.totalGoal,
+                totalCollected: summary.totalCollected,
+                remainingAmount: summary.remainingAmount,
+                status: summary.status,
+                totalStudentsCount: summary.totalStudents,
+                studentsPaidInFullCount: summary.studentsPaidInFull,
+                perStudentGoal: summary.perStudentGoal,
+                deadline: summary.deadline,
+            };
+
+            setCollection(collectionData);
+        } catch (err) {
+            console.error('Failed to refresh collection details:', err);
+        }
+    };
 
     useEffect(() => {
         const fetchCollectionDetails = async () => {
             try {
                 setLoading(true);
                 const summary = await financeService.getCollectionPaymentSummary(id);
-                console.log('Payment summary response:', summary);
                 setPaymentSummary(summary);
 
-                // Map the payment summary data to collection format
                 const collectionData = {
                     id: summary.collectionId,
                     title: summary.collectionTitle,
@@ -77,27 +110,24 @@ export default function CollectionDetailsPage({ onLogout }) {
                     status: summary.status,
                     totalStudentsCount: summary.totalStudents,
                     studentsPaidInFullCount: summary.studentsPaidInFull,
+                    perStudentGoal: summary.perStudentGoal,
+                    deadline: summary.deadline,
                 };
 
                 setCollection(collectionData);
-                console.log('Collection set:', collectionData);
 
-                // Check if user is treasurer
                 try {
                     const account = await financeService.getFinanceAccount();
                     setIsTreasurer(account.isTreasurerAccount);
                 } catch (err) {
-                    console.log('Could not fetch finance account:', err);
                     setIsTreasurer(false);
                 }
 
-                // Fetch collection files
                 try {
                     setLoadingFiles(true);
                     const files = await financeService.getCollectionFiles(id);
                     setCollectionFiles(files);
                 } catch (err) {
-                    console.log('Could not fetch collection files:', err);
                     setCollectionFiles([]);
                 } finally {
                     setLoadingFiles(false);
@@ -120,79 +150,65 @@ export default function CollectionDetailsPage({ onLogout }) {
     };
 
     const handlePaymentSuccess = async () => {
-        // Refresh collection details after successful payment
-        try {
-            const summary = await financeService.getCollectionPaymentSummary(id);
-            setPaymentSummary(summary);
-
-            // Map the payment summary data to collection format
-            const collectionData = {
-                id: summary.collectionId,
-                title: summary.collectionTitle,
-                description: summary.description || '',
-                goal: summary.totalGoal,
-                totalCollected: summary.totalCollected,
-                remainingAmount: summary.remainingAmount,
-                status: summary.status,
-                totalStudentsCount: summary.totalStudents,
-                studentsPaidInFullCount: summary.studentsPaidInFull,
-            };
-
-            setCollection(collectionData);
-        } catch (err) {
-            console.error('Failed to refresh collection details:', err);
-        }
+        await refreshCollectionData();
     };
 
     const handleTransferSuccess = async () => {
         setTransferDialogOpen(false);
-        // Refresh collection details after successful transfer
-        try {
-            const summary = await financeService.getCollectionPaymentSummary(id);
-            setPaymentSummary(summary);
-
-            // Map the payment summary data to collection format
-            const collectionData = {
-                id: summary.collectionId,
-                title: summary.collectionTitle,
-                description: summary.description || '',
-                goal: summary.totalGoal,
-                totalCollected: summary.totalCollected,
-                remainingAmount: summary.remainingAmount,
-                status: summary.status,
-                totalStudentsCount: summary.totalStudents,
-                studentsPaidInFullCount: summary.studentsPaidInFull,
-            };
-
-            setCollection(collectionData);
-        } catch (err) {
-            console.error('Failed to refresh collection details:', err);
-        }
+        await refreshCollectionData();
     };
 
     const handleRefundSuccess = async () => {
         setRefundDialogOpen(false);
-        // Refresh collection details after successful refund
+        await refreshCollectionData();
+    };
+
+    const handleTreasurerContribSuccess = async () => {
+        setTreasurerContribDialogOpen(false);
+        await refreshCollectionData();
+    };
+
+    const handleCloseCollection = () => {
+        Modal.confirm({
+            title: 'Close Collection',
+            content: (
+                <div>
+                    <p>Are you sure you want to close this collection?</p>
+                    <p style={{ color: '#ff4d4f', fontWeight: 600 }}>
+                        All collected funds will be automatically refunded to the parents who paid.
+                    </p>
+                    <p>This action cannot be undone.</p>
+                </div>
+            ),
+            okText: 'Close & Refund All',
+            okType: 'danger',
+            cancelText: 'Cancel',
+            onOk: async () => {
+                try {
+                    setClosingCollection(true);
+                    await financeService.closeCollection(id);
+                    message.success('Collection closed. All payments have been refunded.');
+                    await refreshCollectionData();
+                } catch (err) {
+                    console.error('Failed to close collection:', err);
+                    message.error(err.message || 'Failed to close collection');
+                } finally {
+                    setClosingCollection(false);
+                }
+            },
+        });
+    };
+
+    const handleDownloadReport = async () => {
         try {
-            const summary = await financeService.getCollectionPaymentSummary(id);
-            setPaymentSummary(summary);
-
-            // Map the payment summary data to collection format
-            const collectionData = {
-                id: summary.collectionId,
-                title: summary.collectionTitle,
-                description: summary.description || '',
-                goal: summary.totalGoal,
-                totalCollected: summary.totalCollected,
-                remainingAmount: summary.remainingAmount,
-                status: summary.status,
-                totalStudentsCount: summary.totalStudents,
-                studentsPaidInFullCount: summary.studentsPaidInFull,
-            };
-
-            setCollection(collectionData);
+            setDownloadingReport(true);
+            await financeService.downloadCollectionReport(id);
+            message.success('Report downloaded successfully');
         } catch (err) {
-            console.error('Failed to refresh collection details:', err);
+            console.error('Failed to download report:', err);
+            message.error('Failed to download report');
+        } finally {
+            setDownloadingReport(false);
         }
     };
 
@@ -247,12 +263,17 @@ export default function CollectionDetailsPage({ onLogout }) {
                 return 'processing';
             case 'GOAL_REACHED':
                 return 'success';
+            case 'CLOSED':
+                return 'error';
             case 'ARCHIVED':
                 return 'default';
             default:
                 return 'default';
         }
     };
+
+    const isDeadlinePassed = collection?.deadline && new Date(collection.deadline) < new Date();
+    const isCollectionActive = collection?.status === 'ACTIVE';
 
     return (
         <Layout style={{ minHeight: '100vh' }}>
@@ -324,40 +345,70 @@ export default function CollectionDetailsPage({ onLogout }) {
                                         size="large"
                                         icon={<PlusOutlined />}
                                         onClick={() => setPaymentDialogOpen(true)}
-                                        disabled={collection?.status !== 'ACTIVE'}
+                                        disabled={!isCollectionActive}
                                         style={{
-                                            backgroundColor: collection?.status === 'ACTIVE' ? '#1890ff' : undefined,
-                                            borderColor: collection?.status === 'ACTIVE' ? '#1890ff' : undefined
+                                            backgroundColor: isCollectionActive ? '#1890ff' : undefined,
+                                            borderColor: isCollectionActive ? '#1890ff' : undefined
                                         }}
                                     >
                                         Make Payment
                                     </Button>
-                                    {isTreasurer && collection?.totalCollected > 0 && (
+                                    {isTreasurer && (
                                         <>
-                                            <Button
-                                                type="default"
-                                                size="large"
-                                                icon={<SwapOutlined />}
-                                                onClick={() => setTransferDialogOpen(true)}
-                                                style={{
-                                                    borderColor: '#000',
-                                                    color: '#000',
-                                                }}
-                                            >
-                                                Transfer to Treasurer
-                                            </Button>
-                                            <Button
-                                                type="default"
-                                                size="large"
-                                                icon={<RollbackOutlined />}
-                                                onClick={() => setRefundDialogOpen(true)}
-                                                style={{
-                                                    borderColor: '#ff4d4f',
-                                                    color: '#ff4d4f',
-                                                }}
-                                            >
-                                                Refund
-                                            </Button>
+                                            {isCollectionActive && (
+                                                <Button
+                                                    type="default"
+                                                    size="large"
+                                                    icon={<DollarOutlined />}
+                                                    onClick={() => setTreasurerContribDialogOpen(true)}
+                                                    style={{
+                                                        borderColor: '#52c41a',
+                                                        color: '#52c41a',
+                                                    }}
+                                                >
+                                                    Add Own Funds
+                                                </Button>
+                                            )}
+                                            {collection?.totalCollected > 0 && (
+                                                <>
+                                                    <Button
+                                                        type="default"
+                                                        size="large"
+                                                        icon={<SwapOutlined />}
+                                                        onClick={() => setTransferDialogOpen(true)}
+                                                        style={{
+                                                            borderColor: '#000',
+                                                            color: '#000',
+                                                        }}
+                                                    >
+                                                        Transfer to Treasurer
+                                                    </Button>
+                                                    <Button
+                                                        type="default"
+                                                        size="large"
+                                                        icon={<RollbackOutlined />}
+                                                        onClick={() => setRefundDialogOpen(true)}
+                                                        style={{
+                                                            borderColor: '#ff4d4f',
+                                                            color: '#ff4d4f',
+                                                        }}
+                                                    >
+                                                        Refund
+                                                    </Button>
+                                                </>
+                                            )}
+                                            {isCollectionActive && (
+                                                <Button
+                                                    type="default"
+                                                    size="large"
+                                                    icon={<StopOutlined />}
+                                                    onClick={handleCloseCollection}
+                                                    loading={closingCollection}
+                                                    danger
+                                                >
+                                                    Close Collection
+                                                </Button>
+                                            )}
                                         </>
                                     )}
                                     <Tag color={getStatusColor(collection?.status)} style={{ fontSize: 14, padding: '4px 12px' }}>
@@ -402,6 +453,49 @@ export default function CollectionDetailsPage({ onLogout }) {
                                 </Col>
                             </Row>
 
+                            {/* Per-student goal - visible for regular users */}
+                            {collection?.perStudentGoal && (
+                                <div style={{
+                                    marginBottom: 16,
+                                    padding: '12px 16px',
+                                    background: '#e6f7ff',
+                                    borderRadius: 8,
+                                    border: '1px solid #91d5ff',
+                                }}>
+                                    <Space>
+                                        <UserOutlined style={{ color: '#1890ff' }} />
+                                        <Text strong style={{ color: '#1890ff', fontSize: 16 }}>
+                                            Per student: {collection.perStudentGoal.toFixed(2)} PLN
+                                        </Text>
+                                    </Space>
+                                </div>
+                            )}
+
+                            {/* Deadline info */}
+                            {collection?.deadline && (
+                                <div style={{
+                                    marginBottom: 16,
+                                    padding: '12px 16px',
+                                    background: isDeadlinePassed ? '#fff2f0' : '#f6ffed',
+                                    borderRadius: 8,
+                                    border: `1px solid ${isDeadlinePassed ? '#ffccc7' : '#b7eb8f'}`,
+                                }}>
+                                    <Space>
+                                        <CalendarOutlined style={{ color: isDeadlinePassed ? '#ff4d4f' : '#52c41a' }} />
+                                        <Text strong style={{ color: isDeadlinePassed ? '#ff4d4f' : '#52c41a' }}>
+                                            Deadline: {new Date(collection.deadline).toLocaleDateString('pl-PL', {
+                                                day: '2-digit',
+                                                month: '2-digit',
+                                                year: 'numeric',
+                                                hour: '2-digit',
+                                                minute: '2-digit',
+                                            })}
+                                            {isDeadlinePassed && ' (EXPIRED)'}
+                                        </Text>
+                                    </Space>
+                                </div>
+                            )}
+
                             <div>
                                 <Text strong>Progress: {progress.toFixed(0)}%</Text>
                                 <Progress
@@ -431,6 +525,15 @@ export default function CollectionDetailsPage({ onLogout }) {
                         <Card
                             bordered={false}
                             title="Student Payment Details"
+                            extra={
+                                <Button
+                                    icon={<FilePdfOutlined />}
+                                    onClick={handleDownloadReport}
+                                    loading={downloadingReport}
+                                >
+                                    Download PDF Report
+                                </Button>
+                            }
                             style={{
                                 borderRadius: 8,
                                 boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)',
@@ -530,7 +633,7 @@ export default function CollectionDetailsPage({ onLogout }) {
                                                         </Text>
                                                         {file.uploadedAt && (
                                                             <Text type="secondary">
-                                                                • Uploaded: {new Date(file.uploadedAt).toLocaleDateString()}
+                                                                Uploaded: {new Date(file.uploadedAt).toLocaleDateString()}
                                                             </Text>
                                                         )}
                                                     </Space>
@@ -564,6 +667,13 @@ export default function CollectionDetailsPage({ onLogout }) {
                 open={refundDialogOpen}
                 onClose={() => setRefundDialogOpen(false)}
                 onRefundSuccess={handleRefundSuccess}
+                collection={collection}
+            />
+
+            <TreasurerContributionDialog
+                open={treasurerContribDialogOpen}
+                onClose={() => setTreasurerContribDialogOpen(false)}
+                onSuccess={handleTreasurerContribSuccess}
                 collection={collection}
             />
         </Layout>

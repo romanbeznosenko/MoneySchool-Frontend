@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Modal, Input, Button, Alert, InputNumber, Select, Upload } from 'antd';
+import { Modal, Input, Button, Alert, InputNumber, Select, Upload, DatePicker } from 'antd';
 import { CloseOutlined, LoadingOutlined, UploadOutlined, InboxOutlined } from '@ant-design/icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { financeService } from '../../services/financeService';
@@ -12,6 +12,7 @@ export default function AddCollectionDialog({ open, onClose, onCollectionAdded }
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [goal, setGoal] = useState(null);
+    const [deadline, setDeadline] = useState(null);
     const [classId, setClassId] = useState(null);
     const [classes, setClasses] = useState([]);
     const [loadingClasses, setLoadingClasses] = useState(false);
@@ -44,6 +45,7 @@ export default function AddCollectionDialog({ open, onClose, onCollectionAdded }
             setTitle('');
             setDescription('');
             setGoal(null);
+            setDeadline(null);
             setClassId(null);
             setError(null);
             setSuccess(null);
@@ -78,6 +80,7 @@ export default function AddCollectionDialog({ open, onClose, onCollectionAdded }
                 title: title.trim(),
                 description: description.trim(),
                 goal: goal,
+                deadline: deadline ? deadline.toISOString() : null,
                 classId: classId,
             };
 
@@ -207,6 +210,26 @@ export default function AddCollectionDialog({ open, onClose, onCollectionAdded }
                     />
                     <div style={{ marginTop: 8, color: 'rgba(0, 0, 0, 0.45)', fontSize: '14px' }}>
                         Enter the total amount to collect
+                    </div>
+                </div>
+
+                <div>
+                    <label htmlFor="deadline" style={{ display: 'block', marginBottom: 8, color: 'rgba(0, 0, 0, 0.85)' }}>
+                        Deadline
+                    </label>
+                    <DatePicker
+                        id="deadline"
+                        placeholder="Select deadline date"
+                        value={deadline}
+                        onChange={(date) => setDeadline(date)}
+                        disabled={loading || !!success}
+                        style={{ width: '100%' }}
+                        showTime={{ format: 'HH:mm' }}
+                        format="DD.MM.YYYY HH:mm"
+                        disabledDate={(current) => current && current.valueOf() < Date.now()}
+                    />
+                    <div style={{ marginTop: 8, color: 'rgba(0, 0, 0, 0.45)', fontSize: '14px' }}>
+                        Set a deadline for when this collection should be completed
                     </div>
                 </div>
 

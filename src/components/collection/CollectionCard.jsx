@@ -1,6 +1,7 @@
 import { Paper, Box, Typography, Chip, LinearProgress } from '@mui/material';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import PeopleIcon from '@mui/icons-material/People';
+import ScheduleIcon from '@mui/icons-material/Schedule';
 import { motion } from 'framer-motion';
 
 export default function CollectionCard({ collection, onClick }) {
@@ -14,6 +15,8 @@ export default function CollectionCard({ collection, onClick }) {
                 return 'primary';
             case 'GOAL_REACHED':
                 return 'success';
+            case 'CLOSED':
+                return 'error';
             case 'ARCHIVED':
                 return 'default';
             default:
@@ -27,12 +30,20 @@ export default function CollectionCard({ collection, onClick }) {
                 return 'Active';
             case 'GOAL_REACHED':
                 return 'Goal Reached';
+            case 'CLOSED':
+                return 'Closed';
             case 'ARCHIVED':
                 return 'Archived';
             default:
                 return status;
         }
     };
+
+    const isDeadlinePassed = collection.deadline && new Date(collection.deadline) < new Date();
+
+    const displayAmount = collection.perStudentGoal
+        ? `${collection.perStudentGoal.toLocaleString('en-US', { style: 'currency', currency: 'PLN', minimumFractionDigits: 0, maximumFractionDigits: 2 })} / student`
+        : null;
 
     return (
         <motion.div
@@ -133,6 +144,33 @@ export default function CollectionCard({ collection, onClick }) {
                             </Typography>
                         </Box>
                     </Box>
+
+                    {displayAmount && (
+                        <Box sx={{ mt: 1, display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            <Typography variant="caption" color="primary" fontWeight={600}>
+                                {displayAmount}
+                            </Typography>
+                        </Box>
+                    )}
+
+                    {collection.deadline && (
+                        <Box sx={{ mt: 1, display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            <ScheduleIcon sx={{ fontSize: 14, color: isDeadlinePassed ? 'error.main' : 'text.secondary' }} />
+                            <Typography
+                                variant="caption"
+                                color={isDeadlinePassed ? 'error' : 'text.secondary'}
+                            >
+                                Deadline: {new Date(collection.deadline).toLocaleDateString('pl-PL', {
+                                    day: '2-digit',
+                                    month: '2-digit',
+                                    year: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                })}
+                                {isDeadlinePassed && ' (expired)'}
+                            </Typography>
+                        </Box>
+                    )}
 
                     {collection.class && (
                         <Box sx={{ mt: 1.5, pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>

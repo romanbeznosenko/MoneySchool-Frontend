@@ -29,6 +29,7 @@ export class CollectionDto {
         totalStudentsCount,
         studentsPaidInFullCount,
         goalReachedAt,
+        deadline,
     }) {
         this.id = collectionId;
         this.title = title;
@@ -44,6 +45,7 @@ export class CollectionDto {
         this.totalStudentsCount = totalStudentsCount;
         this.studentsPaidInFullCount = studentsPaidInFullCount;
         this.goalReachedAt = goalReachedAt;
+        this.deadline = deadline;
     }
 }
 
@@ -462,6 +464,69 @@ export const financeService = {
             console.error('Download collection file service error:', error);
             throw new ErrorResponseDto(
                 error.message || 'Failed to download file',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
+     * Close collection with auto-refund to all parents
+     * @param {string} collectionId - UUID of the collection
+     * @returns {Promise<void>}
+     */
+    closeCollection: async (collectionId) => {
+        try {
+            await financeApi.closeCollection(collectionId);
+        } catch (error) {
+            console.error('Close collection service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to close collection',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
+     * Treasurer contributes own money to collection
+     * @param {string} collectionId - UUID of the collection
+     * @param {Object} data
+     * @param {number} data.amount
+     * @param {string} data.note
+     * @returns {Promise<void>}
+     */
+    treasurerContribution: async (collectionId, { amount, note }) => {
+        try {
+            await financeApi.treasurerContribution(collectionId, { amount, note });
+        } catch (error) {
+            console.error('Treasurer contribution service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to make treasurer contribution',
+                error.httpStatus
+            );
+        }
+    },
+
+    /**
+     * Download PDF report for a collection
+     * @param {string} collectionId
+     * @returns {Promise<void>}
+     */
+    downloadCollectionReport: async (collectionId) => {
+        try {
+            const blob = await financeApi.downloadCollectionReport(collectionId);
+
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `collection-report-${collectionId}.pdf`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+        } catch (error) {
+            console.error('Download collection report service error:', error);
+            throw new ErrorResponseDto(
+                error.message || 'Failed to download report',
                 error.httpStatus
             );
         }

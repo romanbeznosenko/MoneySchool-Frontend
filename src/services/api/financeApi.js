@@ -44,9 +44,9 @@ export const financeApi = {
      * @param {string} classId - UUID of the class
      * @returns {Promise<CustomResponse>}
      */
-    createCollection: async ({ title, description, goal, classId }) => {
+    createCollection: async ({ title, description, goal, deadline, classId }) => {
         const response = await apiClient.post('/api/collection/',
-            { title, description, goal },
+            { title, description, goal, deadline },
             { params: { classId } }
         );
         return response.data;
@@ -253,5 +253,43 @@ export const financeApi = {
             responseType: 'blob',
         });
         return response.data;
-    }
+    },
+
+    /**
+     * Close collection with auto-refund to all parents
+     * @param {string} collectionId - UUID of the collection
+     * @returns {Promise<CustomResponse>}
+     */
+    closeCollection: async (collectionId) => {
+        const response = await apiClient.post(`/api/collection/${collectionId}/close`);
+        return response.data;
+    },
+
+    /**
+     * Treasurer contributes own money to collection
+     * @param {string} collectionId - UUID of the collection
+     * @param {Object} data
+     * @param {number} data.amount - Amount to contribute
+     * @param {string} data.note - Optional note
+     * @returns {Promise<CustomResponse>}
+     */
+    treasurerContribution: async (collectionId, { amount, note }) => {
+        const response = await apiClient.post(`/api/collection/${collectionId}/treasurer-contribution`, {
+            amount,
+            note,
+        });
+        return response.data;
+    },
+
+    /**
+     * Download PDF report for a collection
+     * @param {string} collectionId - UUID of the collection
+     * @returns {Promise<Blob>}
+     */
+    downloadCollectionReport: async (collectionId) => {
+        const response = await apiClient.get(`/api/collection/${collectionId}/report`, {
+            responseType: 'blob',
+        });
+        return response.data;
+    },
 };
