@@ -653,7 +653,7 @@ export default function CollectionDetailsPage({ onLogout }) {
                                                 <Button
                                                     type="link"
                                                     icon={<DownloadOutlined />}
-                                                    onClick={() => handleDownloadFile(file.fileId, file.fileName)}
+                                                    onClick={() => handleDownloadFile(file.id, file.filename)}
                                                 >
                                                     Download
                                                 </Button>,
@@ -661,7 +661,7 @@ export default function CollectionDetailsPage({ onLogout }) {
                                         >
                                             <List.Item.Meta
                                                 avatar={<FileOutlined style={{ fontSize: 24, color: '#1890ff' }} />}
-                                                title={file.fileName}
+                                                title={file.filename}
                                                 description={
                                                     <Space>
                                                         <Text type="secondary">
