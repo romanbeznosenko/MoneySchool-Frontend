@@ -17,6 +17,7 @@ import {
     Empty,
     message,
     Modal,
+    Upload,
 } from 'antd';
 import {
     ArrowLeftOutlined,
@@ -35,6 +36,7 @@ import {
     FilePdfOutlined,
     CalendarOutlined,
     UserOutlined,
+    UploadOutlined,
 } from '@ant-design/icons';
 import { motion } from 'framer-motion';
 import DashboardSider from './SideMenu';
@@ -67,6 +69,7 @@ export default function CollectionDetailsPage({ onLogout }) {
     const [loadingFiles, setLoadingFiles] = useState(false);
     const [closingCollection, setClosingCollection] = useState(false);
     const [downloadingReport, setDownloadingReport] = useState(false);
+    const [uploadingFiles, setUploadingFiles] = useState(false);
 
     const refreshCollectionData = async () => {
         try {
@@ -219,6 +222,21 @@ export default function CollectionDetailsPage({ onLogout }) {
         } catch (err) {
             console.error('Failed to download file:', err);
             message.error('Failed to download file');
+        }
+    };
+
+    const handleUploadFiles = async (fileList) => {
+        try {
+            setUploadingFiles(true);
+            await financeService.uploadCollectionFiles(id, fileList);
+            message.success('Files uploaded successfully');
+            const files = await financeService.getCollectionFiles(id);
+            setCollectionFiles(files);
+        } catch (err) {
+            console.error('Failed to upload files:', err);
+            message.error('Failed to upload files');
+        } finally {
+            setUploadingFiles(false);
         }
     };
 
@@ -596,6 +614,24 @@ export default function CollectionDetailsPage({ onLogout }) {
                         <Card
                             bordered={false}
                             title="Attachments"
+                            extra={
+                                isTreasurer && (
+                                    <Upload
+                                        multiple
+                                        showUploadList={false}
+                                        beforeUpload={(file, fileList) => {
+                                            if (file === fileList[fileList.length - 1]) {
+                                                handleUploadFiles(fileList);
+                                            }
+                                            return false;
+                                        }}
+                                    >
+                                        <Button icon={<UploadOutlined />} loading={uploadingFiles}>
+                                            Upload Files
+                                        </Button>
+                                    </Upload>
+                                )
+                            }
                             style={{
                                 borderRadius: 8,
                                 boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.03)',
