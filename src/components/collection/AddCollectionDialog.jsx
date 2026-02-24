@@ -1,22 +1,25 @@
 import { useState, useEffect } from 'react';
-import { Modal, Input, Button, Alert, InputNumber, Select } from 'antd';
-import { CloseOutlined, LoadingOutlined } from '@ant-design/icons';
+import { Modal, Input, Button, Alert, InputNumber, Select, Upload, DatePicker } from 'antd';
+import { CloseOutlined, LoadingOutlined, UploadOutlined, InboxOutlined } from '@ant-design/icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { financeService } from '../../services/financeService';
 import { classService } from '../../services/classService';
 
 const { TextArea } = Input;
+const { Dragger } = Upload;
 
 export default function AddCollectionDialog({ open, onClose, onCollectionAdded }) {
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [goal, setGoal] = useState(null);
+    const [deadline, setDeadline] = useState(null);
     const [classId, setClassId] = useState(null);
     const [classes, setClasses] = useState([]);
     const [loadingClasses, setLoadingClasses] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(null);
+    const [fileList, setFileList] = useState([]);
 
     useEffect(() => {
         if (open) {
@@ -42,9 +45,11 @@ export default function AddCollectionDialog({ open, onClose, onCollectionAdded }
             setTitle('');
             setDescription('');
             setGoal(null);
+            setDeadline(null);
             setClassId(null);
             setError(null);
             setSuccess(null);
+            setFileList([]);
             onClose();
         }
     };
@@ -75,10 +80,24 @@ export default function AddCollectionDialog({ open, onClose, onCollectionAdded }
                 title: title.trim(),
                 description: description.trim(),
                 goal: goal,
+                deadline: deadline ? deadline.toISOString() : null,
                 classId: classId,
             };
 
             const response = await financeService.createCollection(collectionData);
+
+            // Upload files if any
+            if (fileList.length > 0 && response?.collectionId) {
+                try {
+                    const files = fileList.map(file => file.originFileObj);
+                    await financeService.uploadCollectionFiles(response.collectionId, files);
+                } catch (uploadError) {
+                    console.error('Failed to upload files:', uploadError);
+                    setError('Collection created but some files failed to upload.');
+                    setLoading(false);
+                    return;
+                }
+            }
 
             setSuccess('Collection created successfully!');
 
@@ -195,6 +214,26 @@ export default function AddCollectionDialog({ open, onClose, onCollectionAdded }
                 </div>
 
                 <div>
+                    <label htmlFor="deadline" style={{ display: 'block', marginBottom: 8, color: 'rgba(0, 0, 0, 0.85)' }}>
+                        Deadline
+                    </label>
+                    <DatePicker
+                        id="deadline"
+                        placeholder="Select deadline date"
+                        value={deadline}
+                        onChange={(date) => setDeadline(date)}
+                        disabled={loading || !!success}
+                        style={{ width: '100%' }}
+                        showTime={{ format: 'HH:mm' }}
+                        format="DD.MM.YYYY HH:mm"
+                        disabledDate={(current) => current && current.valueOf() < Date.now()}
+                    />
+                    <div style={{ marginTop: 8, color: 'rgba(0, 0, 0, 0.45)', fontSize: '14px' }}>
+                        Set a deadline for when this collection should be completed
+                    </div>
+                </div>
+
+                <div>
                     <label htmlFor="classId" style={{ display: 'block', marginBottom: 8, color: 'rgba(0, 0, 0, 0.85)' }}>
                         Class <span style={{ color: 'red' }}>*</span>
                     </label>
@@ -213,6 +252,32 @@ export default function AddCollectionDialog({ open, onClose, onCollectionAdded }
                     />
                     <div style={{ marginTop: 8, color: 'rgba(0, 0, 0, 0.45)', fontSize: '14px' }}>
                         Only classes where you are a treasurer are shown
+                    </div>
+                </div>
+
+                <div>
+                    <label style={{ display: 'block', marginBottom: 8, color: 'rgba(0, 0, 0, 0.85)' }}>
+                        Attachments (Optional)
+                    </label>
+                    <Dragger
+                        fileList={fileList}
+                        onChange={({ fileList: newFileList }) => setFileList(newFileList)}
+                        beforeUpload={() => false}
+                        disabled={loading || !!success}
+                        multiple
+                        maxCount={5}
+                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xlsx,.xls"
+                    >
+                        <p className="ant-upload-drag-icon">
+                            <InboxOutlined />
+                        </p>
+                        <p className="ant-upload-text">Click or drag files to upload</p>
+                        <p className="ant-upload-hint">
+                            Support for PDF, Word, Excel, and image files (max 5 files)
+                        </p>
+                    </Dragger>
+                    <div style={{ marginTop: 8, color: 'rgba(0, 0, 0, 0.45)', fontSize: '14px' }}>
+                        Attach documents, receipts, or other relevant files
                     </div>
                 </div>
             </div>

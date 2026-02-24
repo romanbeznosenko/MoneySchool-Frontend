@@ -44,9 +44,9 @@ export const financeApi = {
      * @param {string} classId - UUID of the class
      * @returns {Promise<CustomResponse>}
      */
-    createCollection: async ({ title, description, goal, classId }) => {
+    createCollection: async ({ title, description, goal, deadline, classId }) => {
         const response = await apiClient.post('/api/collection/',
-            { title, description, goal },
+            { title, description, goal, deadline },
             { params: { classId } }
         );
         return response.data;
@@ -113,6 +113,19 @@ export const financeApi = {
     },
 
     /**
+     * Top up finance account
+     * @param {string} financeAccountId - UUID of the finance account
+     * @param {number} amount - Amount to add to the balance
+     * @returns {Promise<CustomResponse>}
+     */
+    topUpFinanceAccount: async (financeAccountId, amount) => {
+        const response = await apiClient.post(`/api/finance-account/${financeAccountId}/top-up`, {
+            amount,
+        });
+        return response.data;
+    },
+
+    /**
      * Make a payment/contribution to a collection
      * @param {string} collectionId - UUID of the collection
      * @param {Object} paymentData
@@ -149,5 +162,134 @@ export const financeApi = {
     getStudentContributions: async (collectionId, studentId) => {
         const response = await apiClient.get(`/api/contribution/collection/${collectionId}/student/${studentId}`);
         return response.data;
-    }
+    },
+
+    /**
+     * Create external payment from treasurer account
+     * @param {string} financeAccountId - UUID of the finance account
+     * @param {Object} paymentData
+     * @param {string} paymentData.recipient - Recipient name
+     * @param {number} paymentData.amount - Payment amount
+     * @param {string} paymentData.description - Payment description
+     * @returns {Promise<CustomResponse>}
+     */
+    createExternalPayment: async (financeAccountId, { recipient, amount, description }) => {
+        const response = await apiClient.post(`/api/finance-account/${financeAccountId}/external-payment`, {
+            recipient,
+            amount,
+            description,
+        });
+        return response.data;
+    },
+
+    /**
+     * Transfer funds from collection to treasurer account
+     * @param {string} collectionId - UUID of the collection
+     * @param {number} amount - Amount to transfer
+     * @returns {Promise<CustomResponse>}
+     */
+    transferFromCollectionToTreasurer: async (collectionId, amount) => {
+        const response = await apiClient.post(`/api/collection/${collectionId}/transfer-to-treasurer`, {
+            amount,
+        });
+        return response.data;
+    },
+
+    /**
+     * Create refund from collection to parent account
+     * @param {string} collectionId - UUID of the collection
+     * @param {Object} refundData
+     * @param {string} refundData.studentId - UUID of the student
+     * @param {number} refundData.amount - Refund amount
+     * @param {string} refundData.reason - Refund reason
+     * @returns {Promise<CustomResponse>}
+     */
+    createRefund: async (collectionId, { studentId, amount, reason }) => {
+        const response = await apiClient.post(`/api/collection/${collectionId}/refund`, {
+            studentId,
+            amount,
+            reason,
+        });
+        return response.data;
+    },
+
+    /**
+     * Upload files to a collection
+     * @param {string} collectionId - UUID of the collection
+     * @param {File[]} files - Array of files to upload
+     * @returns {Promise<CustomResponse>}
+     */
+    uploadCollectionFiles: async (collectionId, files) => {
+        const formData = new FormData();
+        files.forEach((file) => {
+            formData.append('files', file);
+        });
+        const response = await apiClient.post(`/api/collection/${collectionId}/attachments`, formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+        return response.data;
+    },
+
+    /**
+     * Get files for a collection
+     * @param {string} collectionId - UUID of the collection
+     * @returns {Promise<CustomResponse>}
+     */
+    getCollectionFiles: async (collectionId) => {
+        const response = await apiClient.get(`/api/collection/${collectionId}/attachments`);
+        return response.data;
+    },
+
+    /**
+     * Download a collection file
+     * @param {string} collectionId - UUID of the collection
+     * @param {string} fileId - UUID of the file
+     * @returns {Promise<Blob>}
+     */
+    downloadCollectionFile: async (collectionId, fileId) => {
+        const response = await apiClient.get(`/api/collection/${collectionId}/attachments/${fileId}/download`, {
+            responseType: 'blob',
+        });
+        return response.data;
+    },
+
+    /**
+     * Close collection with auto-refund to all parents
+     * @param {string} collectionId - UUID of the collection
+     * @returns {Promise<CustomResponse>}
+     */
+    closeCollection: async (collectionId) => {
+        const response = await apiClient.post(`/api/collection/${collectionId}/close`);
+        return response.data;
+    },
+
+    /**
+     * Treasurer contributes own money to collection
+     * @param {string} collectionId - UUID of the collection
+     * @param {Object} data
+     * @param {number} data.amount - Amount to contribute
+     * @param {string} data.note - Optional note
+     * @returns {Promise<CustomResponse>}
+     */
+    treasurerContribution: async (collectionId, { amount, note }) => {
+        const response = await apiClient.post(`/api/collection/${collectionId}/treasurer-contribution`, {
+            amount,
+            note,
+        });
+        return response.data;
+    },
+
+    /**
+     * Download PDF report for a collection
+     * @param {string} collectionId - UUID of the collection
+     * @returns {Promise<Blob>}
+     */
+    downloadCollectionReport: async (collectionId) => {
+        const response = await apiClient.get(`/api/collection/${collectionId}/report`, {
+            responseType: 'blob',
+        });
+        return response.data;
+    },
 };
