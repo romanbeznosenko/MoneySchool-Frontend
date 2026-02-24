@@ -224,7 +224,7 @@ export const financeApi = {
         files.forEach((file) => {
             formData.append('files', file);
         });
-        const response = await apiClient.post(`/api/collection/${collectionId}/files`, formData, {
+        const response = await apiClient.post(`/api/collection/${collectionId}/attachments`, formData, {
             headers: {
                 'Content-Type': 'multipart/form-data',
             },
@@ -238,7 +238,7 @@ export const financeApi = {
      * @returns {Promise<CustomResponse>}
      */
     getCollectionFiles: async (collectionId) => {
-        const response = await apiClient.get(`/api/collection/${collectionId}/files`);
+        const response = await apiClient.get(`/api/collection/${collectionId}/attachments`);
         return response.data;
     },
 
@@ -249,7 +249,7 @@ export const financeApi = {
      * @returns {Promise<Blob>}
      */
     downloadCollectionFile: async (collectionId, fileId) => {
-        const response = await apiClient.get(`/api/collection/${collectionId}/files/${fileId}`, {
+        const response = await apiClient.get(`/api/collection/${collectionId}/attachments/${fileId}/download`, {
             responseType: 'blob',
         });
         return response.data;
